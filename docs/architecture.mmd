@@ -1,0 +1,39 @@
+flowchart LR
+    subgraph S1["Stage 1 · Generation (Docker: producer)"]
+        CSV1[("Clinic CSVs<br/>appointments · slots · patients<br/>111,488 appts")]
+        CSV2[("Kaggle CSV<br/>No-Show 2016<br/>110,527 appts")]
+        WS["WebSocket server<br/>replay clock · offsets<br/>MAX_BATCH · throttle"]
+        CSV1 --> WS
+        CSV2 --> WS
+    end
+
+    subgraph S2["Stage 2 · Ingestion (Docker: pipeline + Prefect)"]
+        ING["ingest task<br/>every 15 min · resume offset<br/>timeouts · retries 10/30/60 s<br/>PII removal · checkpoints"]
+    end
+
+    subgraph DB["PostgreSQL (Docker: postgres)"]
+        RAW[("raw.events<br/>JSONB")]
+        CORE[("core.*<br/>7 related tables")]
+        MART[("mart.daily_kpis<br/>mart.v_* views")]
+        OPS[("ops.*<br/>runs · lineage · DQ · quarantine")]
+    end
+
+    subgraph S3["Stage 3 · Transformation"]
+        TRF["flatten JSON → clean →<br/>Pandera validation →<br/>COPY staging → SQL upsert →<br/>rolling-window refresh"]
+        Q["quarantine<br/>invalid rows"]
+    end
+
+    subgraph S4["Stage 4 · Serving (Docker: dashboard)"]
+        DASH["Streamlit + Plotly<br/>live charts · 6 filters<br/>auto-refresh 30 s"]
+    end
+
+    WS -- "ws://producer:8765/{channel}?from&limit" --> ING
+    ING --> RAW
+    RAW --> TRF
+    TRF --> CORE
+    TRF --> Q --> OPS
+    CORE --> MART
+    MART --> DASH
+    OPS --> DASH
+    PF["Prefect server UI :4200<br/>flow & task runs"] -.-> ING
+    PF -.-> TRF

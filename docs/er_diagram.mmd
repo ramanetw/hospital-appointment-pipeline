@@ -1,0 +1,80 @@
+erDiagram
+    DATA_SOURCES ||--o{ PATIENTS : "provides"
+    DATA_SOURCES ||--o{ SLOTS : "provides"
+    DATA_SOURCES ||--o{ APPOINTMENTS : "provides"
+    INSURERS |o--o{ PATIENTS : "covers"
+    PATIENTS ||--o{ APPOINTMENTS : "books"
+    SLOTS |o--o{ APPOINTMENTS : "is booked by"
+    NEIGHBOURHOODS |o--o{ APPOINTMENTS : "takes place in"
+    APPOINTMENTS ||--o{ APPOINTMENT_STATUS_HISTORY : "changes status"
+    DATA_SOURCES ||--o{ DAILY_KPIS : "aggregated into"
+
+    DATA_SOURCES {
+        smallint source_id PK
+        text code UK
+        text name
+        text url
+        text license
+        boolean is_synthetic
+    }
+    INSURERS {
+        int insurer_id PK
+        text name UK
+    }
+    NEIGHBOURHOODS {
+        int neighbourhood_id PK
+        text name UK
+        text city
+    }
+    PATIENTS {
+        text patient_id PK
+        smallint source_id FK
+        text source_patient_id
+        char sex
+        date birth_date
+        int insurer_id FK
+        boolean scholarship
+        boolean hypertension
+        boolean diabetes
+        boolean alcoholism
+        smallint handicap_level
+    }
+    SLOTS {
+        text slot_id PK
+        smallint source_id FK
+        date slot_date
+        time slot_time
+        boolean is_available
+    }
+    APPOINTMENTS {
+        text appointment_id PK
+        smallint source_id FK
+        text patient_id FK
+        text slot_id FK
+        int neighbourhood_id FK
+        timestamptz scheduled_at
+        date appointment_date
+        time appointment_time
+        int lead_days
+        smallint age_at_appointment
+        boolean sms_received
+        text status
+        numeric wait_min
+        numeric duration_min
+        text last_event_id
+        timestamptz last_event_at
+    }
+    APPOINTMENT_STATUS_HISTORY {
+        text event_id PK
+        text appointment_id FK
+        text status
+        timestamptz event_time
+    }
+    DAILY_KPIS {
+        smallint source_id PK, FK
+        date day PK
+        int total_appointments
+        int no_show
+        numeric no_show_rate
+        numeric rolling_7d_no_show_rate
+    }

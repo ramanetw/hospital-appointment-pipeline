@@ -1,0 +1,29 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+
+# Dataset files
+/data/
+*.csv
+*.xlsx
+*.parquet
+
+# Backup files
+*.bak
+
+# macOS files
+.DS_Store
+
+# Python and testing caches
+.pytest_cache/
+*.pyo
+
+# Local environments and secrets
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local logs
+*.log
