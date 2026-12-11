@@ -16,7 +16,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    ports: ["5432:5432"]
+    ports: ["127.0.0.1:5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
@@ -31,7 +31,7 @@ services:
       MAX_BATCH: ${MAX_BATCH}
       SEND_RATE_PER_SEC: ${SEND_RATE_PER_SEC}
       MAX_CONNECTIONS: ${MAX_CONNECTIONS}
-    ports: ["8765:8765"]
+    ports: ["127.0.0.1:8765:8765"]
     volumes: [producer_state:/state]
 
   prefect-server:
@@ -40,7 +40,7 @@ services:
     environment:
       PREFECT_HOME: /prefect
       PREFECT_SERVER_ANALYTICS_ENABLED: "false"
-    ports: ["4200:4200"]
+    ports: ["127.0.0.1:4200:4200"]
     volumes: [prefect_data:/prefect]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4200/api/health', timeout=2)"]
@@ -72,7 +72,7 @@ services:
     environment:
       <<: *db-env
       REFRESH_SECONDS: ${REFRESH_SECONDS}
-    ports: ["8501:8501"]
+    ports: ["127.0.0.1:8501:8501"]
     depends_on:
       postgres: {condition: service_healthy}
 
